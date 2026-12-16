@@ -83,7 +83,8 @@ npm run preview
 
 打开 <http://127.0.0.1:4173/> 即可看到站点；数据导入页在 <http://127.0.0.1:4173/#/import>。
 
-> 开发模式用 `npm run dev`，地址是 <http://127.0.0.1:5173/>（固定端口，不自动跳端口）。
+> 开发模式用 `npm run dev`，默认地址 <http://127.0.0.1:5173/>。
+> 注意：`npm run dev` / `npm run preview` 在端口被占用时，Vite 会**自动改用下一个可用端口**而不是报错，请以终端实际输出的地址为准；需要「被占用即报错、不静默换端口」时请用 `local-service.bat start`（带 `--strictPort`）。
 
 想用自己的 B 站数据？按 [docs/USAGE.md](docs/USAGE.md) 的「三、采集数据」做一遍：装扩展（或复制控制台脚本）→ 导出 JSON → 在导入页上传。
 
@@ -95,14 +96,16 @@ npm run preview
 .
 ├── README.md                       # 本文件，项目总入口
 ├── LICENSE                         # MIT 许可证
+├── .gitignore                      # 忽略 node_modules / dist / .runtime / .workbuddy 等
 ├── CONTRIBUTING.md                 # 参与开发：规范、流程、测试要求
 ├── CHANGELOG.md                    # 版本变更记录
 ├── LOCAL_SERVICE.md                # 本地服务启停工具说明
 ├── local-service.bat               # 一键启停本地预览服务（Windows）
 ├── package.json                    # 脚本与依赖
 ├── package-lock.json               # 依赖锁定文件（请提交）
-├── vite.config.ts                  # 构建配置：@ 别名、5173 固定端口、复制扩展 zip
+├── vite.config.ts                  # 构建配置：@ 别名、默认端口 5173、复制扩展 zip
 ├── tsconfig.json                   # TS 配置（strict）
+├── tsconfig.node.json              # Vite 配置文件的 TS 配置
 ├── tailwind.config.js              # Tailwind 配置
 ├── postcss.config.js
 ├── index.html                      # 应用入口 HTML
@@ -225,10 +228,10 @@ npm run preview
 ## 常见问题（精简版）
 
 **Q：站点打开是空白 / 401？**
-A：先确认你用的是 `npm run build` 后的静态产物（`npm run preview`，端口 **4173**）或开发服务器（`npm run dev`，端口 **5173**）。路由用的是 `HashRouter`，直接访问必须带 `#`，例如 `http://127.0.0.1:4173/#/import`。
+A：先确认你用的是 `npm run build` 后的静态产物（`npm run preview`，默认端口 **4173**）或开发服务器（`npm run dev`，默认端口 **5173**）——端口被占用时 Vite 会自动换端口，所以以终端实际输出的地址为准。路由用的是 `HashRouter`，直接访问必须带 `#`，例如 `http://127.0.0.1:4173/#/import`。
 
 **Q：端口被占用怎么办？**
-A：两个服务都用固定端口（4173 严格端口、5173 固定）。先关掉占用端口的进程，或停掉已有服务（`local-service.bat stop`）。`local-service.bat` 会明确报错而不会静默换端口。
+A：`npm run dev`（默认 5173）与 `npm run preview`（默认 4173）在端口被占用时，Vite 会**自动改用下一个可用端口**而不会报错，所以请以终端实际输出的地址为准。需要「被占用即报错、不静默换端口」时请用 `local-service.bat start`（带 `--strictPort`），它会明确报错；也可先 `local-service.bat stop` 或关掉占用端口的进程。
 
 **Q：采集时提示触发风控 / 412？**
 A：属预期降级：观看与收藏已采到的部分会保留，只是部分视频分区变「未分类」。等几分钟后重新采集一次即可补齐。

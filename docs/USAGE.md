@@ -69,9 +69,10 @@ local-service.bat -h         :: 查看帮助
 npm run preview
 ```
 
-以 `--strictPort` 在 **127.0.0.1:4173** 提供 `dist/` 的静态服务。若 4173 已被占用会**直接报错**而不会悄悄换端口——先停掉占用者（或 `local-service.bat stop`）再试。按 `Ctrl + C` 停止。
+默认在 **127.0.0.1:4173** 提供 `dist/` 的静态服务，按 `Ctrl + C` 停止。
 
-> 只接受 4173 这一个端口，所以它和方式 A 二选一，不要同时开。
+> ⚠️ `npm run preview` 没有设 `strictPort`：**4173 被占用时 Vite 会自动改用下一个可用端口**（终端会打印 `Port 4173 is in use, trying another one...`），**不会报错**，所以请**以终端实际输出的地址为准**。
+> 想要「被占用即报错、不静默换端口」，请用方式 A 的 `local-service.bat start`（它带 `--strictPort`）。
 
 ### 2.3 方式 C：`npm run dev`（开发模式）
 
@@ -79,11 +80,15 @@ npm run preview
 npm run dev
 ```
 
-**127.0.0.1:5173**，支持热更新，适合改代码。源码有改动时页面自动刷新。
+默认在 **127.0.0.1:5173**，支持热更新，适合改代码。源码有改动时页面自动刷新。
+
+> 和 `preview` 一样，`npm run dev` 也没有设 `strictPort`：5173 被占用时 Vite 会自动改用下一个可用端口，请以终端实际输出的地址为准。
+
+> `preview` 与 `local-service.bat` 默认都占 4173，两者二选一，不要同时开。
 
 ### 2.4 两者的区别（别搞混）
 
-| | 5173（`npm run dev`） | 4173（`preview` / `local-service.bat`） |
+| | 5173（`npm run dev`，默认端口） | 4173（`preview` / `local-service.bat`，默认端口） |
 | --- | --- | --- |
 | 服务的对象 | 源码（实时编译） | 构建产物 `dist/` |
 | 必须先 `npm run build` 吗 | 不需要 | **需要** |
@@ -153,7 +158,7 @@ npm run dev
 
 **限制必须知道**：
 
-- 页面发起的跨域请求会被浏览器 **CORS** 拦截，**多数环境直接失败**，报错通常是「这通常是浏览器 CORS 拦截导致的，请改用『方式二』」。
+- 页面发起的跨域请求会被浏览器 **CORS** 拦截，**多数环境直接失败**，报错通常是「这通常是浏览器 CORS 拦截导致的，请改用「方式二：脚本 / 扩展采集」在 B站页面内采集。」（界面原文见 `src/pages/ImportPage.tsx`）。
 - 失败时请改用方式二，不要在这条路上耗时间。
 - **Cookie 只在本次请求中使用，不保存**、不写入本地存储、不上报。即便如此，也不建议在公用电脑上使用这种方式。
 - 采集逻辑在 `src/lib/collector.ts` 的 `fetchCollectFromApi()`。
@@ -245,7 +250,7 @@ CSV 至少需要能映射出 `bvid`、`view_time`（观看）或 `folder_id`（�
 
 ### 6.1 端口被占用
 
-现象：`preview` 报错提示端口 4173 被占用，或 `local-service.bat start` 明确报错退出。
+现象：终端提示 `Port 4173 is in use, trying another one...` 并换了个端口；或 `local-service.bat start` 明确报错退出。
 
 ```bat
 local-service.bat status
@@ -254,6 +259,8 @@ local-service.bat stop
 ```
 
 `local-service.bat` 是**严格端口**（`--strictPort`），被占用时不会静默换端口，也不会按端口去误杀未知进程——它只停止自己 PID 文件里记录的进程。若占用者不是本项目，请自己关掉对应程序，或换个时间再启动。
+
+> 反过来，`npm run dev` / `npm run preview` 没有设 `strictPort`：端口被占用时 Vite 会自动改用下一个可用端口继续启动，不会报错。所以看到「端口对不上」时，先看终端实际打印的地址。
 
 ### 6.2 提示触发风控 / HTTP 412 / 业务码 -412
 
@@ -294,7 +301,7 @@ local-service.bat stop
 ### 6.8 页面打开是空白 / 404
 
 - 必须带 `#`：`http://127.0.0.1:4173/#/import`，不是 `/import`。
-- 端口对不对：`preview` / `local-service.bat` 是 **4173**，`dev` 是 **5173**。
+- 端口对不对：`preview` / `local-service.bat` 默认 **4173**，`dev` 默认 **5173**；`preview` / `dev` 在端口被占用时会自动换端口，以终端实际输出的地址为准。
 - 用 4173 之前要先 `npm run build` 生成 `dist/`。
 - 浏览器 F12 → Console 看有没有红字报错，顺手把 `localStorage` 里键名看清楚是不是 `bili_insight_dataset_v2`。
 

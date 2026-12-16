@@ -123,10 +123,17 @@ Vite 5 要求 Node ≥ 18。确认 `node -v` 输出版本；低于 v18 时升级
 
 ### 5.6 端口 4173 / 5173 已被占用
 
-项目用**固定端口**，不会自动跳端口：
+- 5173：`npm run dev` 的**默认**端口
+- 4173：`npm run preview` 与 `local-service.bat` 的**默认**端口
 
-- 5173：`npm run dev`（`vite.config.ts` 里固定）
-- 4173：`npm run preview` 与 `local-service.bat`（`--strictPort`，被占用时直接报错）
+行为不一样，别混：
+
+| 命令 | 端口被占用时 |
+| --- | --- |
+| `npm run dev` / `npm run preview` | **不报错**，Vite 自动改用下一个可用端口（终端会打印 `Port 4173 is in use, trying another one...`），**请以终端实际输出的地址为准** |
+| `local-service.bat start` | 带 `--strictPort`，**直接报错退出**，不会静默换端口 |
+
+想要「被占用即报错、端口固定」，就用 `local-service.bat start`。
 
 处理方式：
 
