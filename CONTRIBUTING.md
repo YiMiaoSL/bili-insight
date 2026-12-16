@@ -25,7 +25,7 @@
 完整的环境准备（Node 版本要求、自检命令、常见安装问题）见 [docs/SETUP.md](docs/SETUP.md)。最快路径：
 
 ```bash
-git clone https://github.com/<your-username>/bili-insight.git   # 请替换 <your-username> 为实际用户名
+git clone https://github.com/YiMiaoSL/bili-insight.git
 cd bili-insight
 npm ci            # 按 package-lock.json 精确安装
 npm run dev       # 开发服务器 http://127.0.0.1:5173/

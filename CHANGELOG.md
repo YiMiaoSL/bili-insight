@@ -13,7 +13,7 @@
 - 开源化通用化：补全 `README.md`、`LICENSE`（MIT）、`CONTRIBUTING.md`、`CHANGELOG.md`、`docs/SETUP.md`、`docs/USAGE.md`、`docs/PUBLISHING.md`。
 - `package.json` 增加 `license`、`description`、`keywords`、`engines.node >= 18` 与 `repository` / `bugs` / `homepage` 占位元数据。
 - `.gitignore` 增加 `.workbuddy/` 及常见编辑器 / 系统临时文件条目。
-- 清理仓库内的本机绝对路径与个人标识，仓库地址统一使用 `<your-username>` 占位符。
+- 清理仓库内的本机绝对路径与个人标识，仓库地址统一指向实际开源仓库。
 - 初始化本地 Git 仓库并生成首次提交。
 
 ### 变更
@@ -83,8 +83,8 @@
 
 - v1 的投币 / 三连相关采集、模型与图表（无可用数据来源）。
 
-[未发布 / Unreleased]: https://github.com/<your-username>/bili-insight/compare/ext-v1.0.3...HEAD
-[1.0.3]: https://github.com/<your-username>/bili-insight/releases/tag/ext-v1.0.3
-[1.0.2]: https://github.com/<your-username>/bili-insight/releases/tag/ext-v1.0.2
-[1.0.1]: https://github.com/<your-username>/bili-insight/releases/tag/ext-v1.0.1
-[1.0.0]: https://github.com/<your-username>/bili-insight/releases/tag/v1.0.0
+[未发布 / Unreleased]: https://github.com/YiMiaoSL/bili-insight/compare/ext-v1.0.3...HEAD
+[1.0.3]: https://github.com/YiMiaoSL/bili-insight/releases/tag/ext-v1.0.3
+[1.0.2]: https://github.com/YiMiaoSL/bili-insight/releases/tag/ext-v1.0.2
+[1.0.1]: https://github.com/YiMiaoSL/bili-insight/releases/tag/ext-v1.0.1
+[1.0.0]: https://github.com/YiMiaoSL/bili-insight/releases/tag/v1.0.0

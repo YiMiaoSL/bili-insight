@@ -1,7 +1,7 @@
 # 发布到 GitHub · Publishing
 
-仓库在本地已经完成 `git init` 与**首次提交**（仅本地仓库，尚未配置远端、尚未推送）。
-本文件给出**由你自行执行**的后续步骤：把仓库推到 GitHub、做仓库设置、发 Release。
+仓库已开源发布到 **<https://github.com/YiMiaoSL/bili-insight>**（Public，MIT）。
+本文件保留为**后续维护与再次发布**的操作参考：仓库设置、Pages 部署、发 Release 等；首次推送的完整流程也一并留档。
 
 > 约定：文中的 `<your-username>` 是**占位符，请替换成你的实际 GitHub 用户名**（例如 `https://github.com/alice/bili-insight` → 用户名是 `alice`）。
 > 同理 `package.json` 里的 `repository` / `bugs` / `homepage`、`README.md`、`CHANGELOG.md` 里的仓库地址都是占位形式，推到自己的账号前请一并替换。
