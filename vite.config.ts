@@ -8,6 +8,9 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 /** Vite 配置：React 插件、@/ 别名、固定开发端口与静态构建输出。 */
 export default defineConfig({
+  // GitHub Pages 部署在 https://<user>.github.io/<repo>/ 子路径下，需要设置 base；
+  // 本地开发 / 预览保持根路径，由 CI 通过 GITHUB_PAGES 环境变量开启。
+  base: process.env.GITHUB_PAGES ? '/bili-insight/' : '/',
   plugins: [
     react(),
     {
