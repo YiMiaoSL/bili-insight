@@ -1,0 +1,181 @@
+classDiagram
+    %% ⚠️ 已废弃（v1 历史文档）：基于「投币/三连」模型，与当前「观看历史+收藏」实现不符，见 REFACTOR-v2.md
+    %% ===== 核心实体（对应 PRD 第三章）=====
+    class Uploader {
+        +number mid
+        +string name
+        +string face
+    }
+
+    class Tag {
+        +number id
+        +string name
+        +string category
+    }
+
+    class Video {
+        +string bvid
+        +number aid
+        +string title
+        +string cover
+        +number duration
+        +number pubdate
+        +number uploader_mid
+        +number[] tag_ids
+        +boolean invalid
+    }
+
+    class Interaction {
+        +number id
+        +string bvid
+        +enum type
+        +number action_time
+        +number coin_count
+        +number folder_id
+        +boolean is_triple
+        +number triple_time
+        +enum source
+        +number snapshot_ts
+    }
+
+    class DatasetMeta {
+        +boolean isDemo
+        +boolean demoDismissed
+        +number importedAt
+        +number version
+    }
+
+    %% ===== 数据集与视图模型 =====
+    class Dataset {
+        +DatasetMeta meta
+        +Uploader[] uploaders
+        +Tag[] tags
+        +Video[] videos
+        +Interaction[] interactions
+    }
+
+    class VideoVM {
+        +string bvid
+        +string title
+        +Uploader uploader
+        +Tag[] tags
+        +Interaction[] interactions
+        +enum[] types
+        +enum depth
+        +boolean triple
+        +number tripleTime
+        +number interactionCount
+        +number totalCoins
+        +number lastActionTime
+    }
+
+    class FilterState {
+        +string keyword
+        +number uploaderMid
+        +number tagId
+        +TimeRange timeRange
+        +enum[] types
+        +boolean tripleOnly
+        +enum depth
+    }
+
+    class Overview {
+        +number videoCount
+        +number coinVideos
+        +number tripleVideos
+        +number totalInteractions
+        +number uploaderCount
+        +number tagCount
+        +number tripleRate
+    }
+
+    %% ===== 领域服务（lib 纯函数，以类形式表达职责）=====
+    class DemoData {
+        <<lib/demoData.ts>>
+        +generateDemoDataset(seed) Dataset
+    }
+
+    class Storage {
+        <<lib/storage.ts>>
+        +loadDataset() Dataset
+        +saveDataset(dataset) void
+        +clearDataset() void
+        +ensureDataset() Dataset
+        +downloadBackup(dataset) void
+    }
+
+    class Importer {
+        <<lib/import.ts>>
+        +parseImportFile(file) Promise~ImportPreview~
+        +validateRaw(raw, format) ImportPreview
+        +mergeDataset(current, incoming) MergeResult
+    }
+
+    class Analytics {
+        <<lib/analytics.ts>>
+        +recomputeTriples(interactions) Interaction[]
+        +resolveDepth(v) enum
+        +buildVideoViewModels(dataset) VideoVM[]
+        +computeOverview(videos) Overview
+        +computeTrend(interactions, granularity) TrendPoint[]
+        +computeTypeDistribution(videos) TypeSlice[]
+        +computeTagDistribution(videos, dataset) TagDatum[]
+        +computeUploaderRanking(videos, dataset, limit) UploaderDatum[]
+        +computeTagTypeStacked(videos, dataset, limit) StackDatum[]
+        +computeRadar(videos, dataset) RadarDatum[]
+        +computeTagHeatmap(videos, dataset, months) HeatmapDatum[]
+        +buildInsight(kind, data) string
+    }
+
+    class FilterUtil {
+        <<lib/filter.ts>>
+        +createEmptyFilters() FilterState
+        +applyFilters(videos, filters) VideoVM[]
+        +filtersToQuery(filters) string
+        +queryToFilters(params) FilterState
+        +buildDrillFilters(patch) FilterState
+        +formatDate(ts, pattern) string
+        +formatNumber(n) string
+    }
+
+    class DataContext {
+        <<store/DataContext.tsx>>
+        +Dataset dataset
+        +VideoVM[] videoVMs
+        +Overview overview
+        +ThemeMode themeMode
+        +importData(preview) MergeResult
+        +resetToDemo() void
+        +clearAll() void
+        +toggleTheme() void
+    }
+
+    %% ===== 关系 =====
+    Uploader "1" -- "*" Video : 发布 (uploader_mid)
+    Video "1" -- "*" Interaction : 拥有互动 (bvid)
+    Video "*" -- "*" Tag : 打标签 (tag_ids)
+
+    Dataset "1" *-- "1" DatasetMeta : 包含
+    Dataset "1" *-- "*" Video : 包含
+    Dataset "1" *-- "*" Uploader : 包含
+    Dataset "1" *-- "*" Tag : 包含
+    Dataset "1" *-- "*" Interaction : 包含
+
+    VideoVM ..> Video : 派生自
+    VideoVM ..> Uploader : 引用
+    VideoVM ..> Tag : 引用
+    VideoVM ..> Interaction : 引用
+
+    DataContext --> Dataset : 管理唯一数据源
+    DataContext --> Overview : useMemo 派生
+    DataContext --> Importer : 调用 importData
+    DataContext --> Storage : 持久化
+    DataContext --> Analytics : 重算与聚合
+    Analytics ..> VideoVM : 构建
+    Analytics ..> Interaction : 重算派生字段
+    Importer ..> Analytics : 调用 recomputeTriples
+    Importer ..> Dataset : 合并产出
+    DemoData ..> Dataset : 生成演示数据
+    Storage ..> Dataset : 读写
+    FilterUtil ..> VideoVM : 筛选
+    FilterUtil ..> FilterState : 编解码

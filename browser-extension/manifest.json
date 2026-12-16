@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Bili Insight 互动记录采集器",
+  "short_name": "Bili Insight",
+  "version": "1.0.3",
+  "description": "在已登录的哔哩哔哩页面一键采集观看历史与收藏记录，导出 JSON 供 Bili Insight 分析网站导入。数据仅存本地，不上传任何服务器。",
+  "permissions": ["storage", "tabs", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://www.bilibili.com/*",
+    "https://api.bilibili.com/*",
+    "https://space.bilibili.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Bili Insight 采集器",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://space.bilibili.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

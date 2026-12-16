@@ -1,0 +1,65 @@
+{
+  "name": "bili_interaction_insight",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "哔哩哔哩观看历史与收藏的本地化数据分析看板：纯前端 Vite + React + TypeScript 应用，配套 MV3 浏览器扩展，数据全部在浏览器本地处理。",
+  "license": "MIT",
+  "keywords": [
+    "bilibili",
+    "bili-insight",
+    "analytics",
+    "dashboard",
+    "history",
+    "favorites",
+    "react",
+    "typescript",
+    "vite",
+    "local-first",
+    "privacy",
+    "browser-extension",
+    "manifest-v3"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --no-file-parallelism"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
+    "@mui/icons-material": "^5.16.7",
+    "@mui/material": "^5.16.7",
+    "dayjs": "^1.11.13",
+    "papaparse": "^5.4.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "recharts": "^2.13.0"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.3.15",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<your-username>/bili-insight.git"
+  },
+  "bugs": {
+    "url": "https://github.com/<your-username>/bili-insight/issues"
+  },
+  "homepage": "https://github.com/<your-username>/bili-insight#readme"
+}

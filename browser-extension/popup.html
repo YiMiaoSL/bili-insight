@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bili Insight 采集器</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-mark">币</span>
+        <div>
+          <h1>Bili Insight</h1>
+          <p>观看历史 · 收藏采集器</p>
+        </div>
+      </div>
+      <span id="envBadge" class="badge badge-warn">检测中…</span>
+    </header>
+
+    <main>
+      <div id="pageHint" class="hint hint-warn">
+        请在已登录的 <b>bilibili.com</b> 页面打开本扩展。
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat"><span class="stat-num" id="statVideos">0</span><span class="stat-label">视频</span></div>
+        <div class="stat"><span class="stat-num" id="statViews">0</span><span class="stat-label">观看</span></div>
+        <div class="stat"><span class="stat-num" id="statFavs">0</span><span class="stat-label">收藏</span></div>
+        <div class="stat"><span class="stat-num" id="statFolders">0</span><span class="stat-label">收藏夹</span></div>
+      </div>
+
+      <div id="progressBox" class="progress-box">
+        <div class="progress-head">
+          <span id="stageText" class="stage">待命</span>
+          <span id="detailText" class="detail">点击下方按钮开始采集</span>
+        </div>
+        <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+      </div>
+
+      <button id="collectBtn" class="btn btn-primary" disabled>开始采集</button>
+      <button id="downloadBtn" class="btn btn-ghost" hidden>重新下载上次结果</button>
+
+      <div id="resultBox" class="result" hidden>
+        <div class="result-title">✅ 采集完成</div>
+        <div id="resultDetail" class="result-detail"></div>
+        <a id="siteLink" class="link-btn" href="http://127.0.0.1:4173/#/import" target="_blank" rel="noopener">
+          打开分析网站导入 →
+        </a>
+      </div>
+
+      <div id="errorBox" class="error" hidden></div>
+
+      <details class="tips">
+        <summary>使用说明 / 常见问题</summary>
+        <ol>
+          <li>先在浏览器登录 bilibili.com。</li>
+          <li>保持在 B 站任意页面，点击扩展图标 →「开始采集」。</li>
+          <li>等待进度完成，JSON 会自动下载到「下载」目录。</li>
+          <li>在分析网站「数据导入」页选择该文件导入即可。</li>
+        </ol>
+        <p class="tip-note">采集范围：收藏夹全量 + 观看历史约近 90 天（B站接口本身限制）。点赞/投币无历史接口，故不采集。全程同源请求、数据不出本机。</p>
+        <p class="tip-note">若提示 412 风控，请稍后再试或降低频率；historic 记录受 B站窗口限制，建议定期采集累积。</p>
+        <label class="site-row">
+          分析网站地址
+          <input id="siteInput" type="text" value="http://127.0.0.1:4173/#/import" />
+          <button id="saveSiteBtn" class="mini-btn">保存</button>
+        </label>
+      </details>
+    </main>
+
+    <footer class="footer">数据仅存本地 · 不上传任何服务器</footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

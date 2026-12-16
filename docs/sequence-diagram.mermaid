@@ -1,0 +1,41 @@
+sequenceDiagram
+    %% ⚠️ 已废弃（v1 历史文档）：含三连重算链路，与当前「观看历史+收藏」实现不符，见 REFACTOR-v2.md
+    participant U as 用户
+    participant IP as ImportPage
+    participant IM as lib/import.ts
+    participant AN as lib/analytics.ts
+    participant CT as store/DataContext
+    participant ST as lib/storage.ts
+    participant VP as VideosPage
+    participant AP as AnalyticsPage
+    participant CH as components/charts.tsx
+
+    Note over U,CH: 主链路：导入 → 解析 → 校验 → 去重 → 三连重算 → 聚合 → 渲染 → 下钻
+
+    U->>IP: 选择 JSON/CSV 文件
+    IP->>IM: parseImportFile(file)
+    IM->>IM: validateRaw() 逐字段校验 → ImportPreview(issues)
+    IM->>IM: mergeDataset(current, raw) 按 (bvid,type,action_time) 去重
+    IM->>AN: recomputeTriples(merged.interactions)
+    AN->>AN: 按 bvid 分组计算 has_like/has_coin/has_fav
+    AN->>AN: 回填 is_triple / triple_time（三者最晚 action_time）
+    AN-->>IM: 带派生字段的 interactions
+    IM-->>IP: MergeResult(added/updated/skipped, dataset)
+    U->>IP: 确认入库
+    IP->>CT: importData(preview)
+    CT->>AN: recomputeTriples + buildVideoViewModels
+    AN-->>CT: Dataset + VideoVM[]
+    CT->>ST: saveDataset(dataset) → localStorage
+    ST-->>CT: 持久化完成
+    CT-->>VP: 状态更新，列表自动刷新
+
+    U->>AP: 进入统计分析页
+    AP->>AN: computeOverview / computeTrend / computeTypeDistribution / computeTagDistribution / computeUploaderRanking
+    AN-->>AP: 统计结果 + buildInsight 自动洞察文案
+    AP->>CH: 传入图表数据渲染（折线/环形/饼/条形/堆叠）
+    CH-->>U: 展示图表（悬停明细 / 点击下钻）
+    U->>CH: 点击某标签/UP主/时间桶/互动深度
+    CH->>CH: buildDrillFilters → filtersToQuery
+    CH->>VP: navigate /#/videos?q=..&tag=..&triple=1
+    VP->>VP: queryToFilters → applyFilters → 分页渲染
+    VP-->>U: 展示筛选后的视频列表（含当前筛选摘要与清除按钮）

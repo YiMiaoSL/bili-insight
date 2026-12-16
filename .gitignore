@@ -1,0 +1,31 @@
+node_modules/
+dist/
+.vite/
+*.local
+.env
+.env.*
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 本地服务启停工具的运行时文件（PID / 日志）
+.runtime/
+
+# 本地工具的项目数据目录（绝不提交，也不要删除）
+.workbuddy/
+
+# 编辑器 / IDE
+.idea/
+*.iml
+*.sublime-*
+.vscode/*
+!.vscode/extensions.json
+
+# 操作系统与临时文件
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
